@@ -60,7 +60,7 @@ def is_enabled():
     return bool(key and model)
 
 
-def generate(prompt, timeout=60, max_tokens=4096):
+def generate(prompt, timeout=60, max_tokens=8192):
     """送單一 user prompt，回傳純文字。AI 停用時丟 AIUnavailable。"""
     key, model = _settings()
     if not (key and model):
@@ -69,7 +69,8 @@ def generate(prompt, timeout=60, max_tokens=4096):
     client = anthropic.Anthropic(api_key=key, timeout=timeout)
     response = client.messages.create(
         model=model,
-        max_tokens=max_tokens,
+        max_tokens=max_tokens,  # 思考也算在內，Sonnet 5.6 關不掉思考
+        output_config={"effort": "medium"},
         messages=[{"role": "user", "content": prompt}],
     )
     return "".join(block.text for block in response.content if block.type == "text")
